@@ -1,8 +1,8 @@
 import axios from 'axios'
 
 const axiosInstance = axios.create({
-    baseURL:"http://localhost:3000",
-    timeout:5000
+    baseURL: "http://localhost:3000",
+    timeout: 5000
 })
 
 
@@ -22,13 +22,12 @@ axiosInstance.interceptors.response.use(
                 console.log("API or resource not found ");
             } else if (status === 500) {
                 console.log("Server Error");
-            } else {
-                console.log("HTTP Error", status);
             }
-        } else if (error.request) {
-            console.log("No response from server");
-        } else {
-            console.log("Error", error.message);
+            else if (error.request) {
+                return error.request
+            } else {
+                console.log("Error", error.message);
+            }
         }
         return Promise.reject(error)
     }

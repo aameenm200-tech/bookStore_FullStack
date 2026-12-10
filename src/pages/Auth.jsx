@@ -2,12 +2,15 @@ import { useFormik } from 'formik'
 import React, { useState } from 'react'
 import { FaEyeSlash, FaUser } from 'react-icons/fa'
 import { FaEye } from 'react-icons/fa6'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import * as Yup from 'yup'
 import { registerAPI } from '../Services/allAPI'
+import { ToastContainer, toast } from 'react-toastify'
 
 function Auth({ insideRegister }) {
   const [togglePassword, setTogglePassword] = useState(false)
+
+  const navigate = useNavigate()
 
 
   const formik = useFormik({
@@ -23,13 +26,26 @@ function Auth({ insideRegister }) {
     }),
     onSubmit:(values)=>{
       console.log(values);
-      handleRegister(values)
+      if(insideRegister){
+        handleRegister(values)
+      }
+      else{
+        console.log("Login Api call");
+      }
+      resetForm()
     }
   })
 
   const handleRegister = async (userData)=>{
-    const result = registerAPI(userData)
+    const result = await registerAPI(userData)
     console.log(result);
+    if(result.status==201){
+      toast.success("Register Successfull... Please Login")
+    }
+    else{
+toast.error(result.response)
+    }
+    navigate('/login')
     
   }
 
@@ -110,6 +126,7 @@ function Auth({ insideRegister }) {
           </form>
         </div>
       </div>
+      <ToastContainer position='top-center' theme='colored' autoClose={3000}/>
     </div>
   )
 }
