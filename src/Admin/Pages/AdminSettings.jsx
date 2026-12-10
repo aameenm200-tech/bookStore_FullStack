@@ -34,11 +34,13 @@ function AdminSettings() {
             </div>
             {/* 2nd section */}
             <div className='bg-green-100 m-10 rounded-2xl'>
+
+              
 <div className='flex justify-center items-center my-5 p-10 flex-col'>
           <label htmlFor="user-profile">
             <input type="file" id='user-profile' hidden />
-            <img style={{height:'100px', width:'100px', borderRadius:'50%'}} src="https://img.magnific.com/free-vector/businessman-character-avatar-isolated_24877-60111.jpg" alt="userprofile" />
-            <button style={{marginLeft:'60px', marginTop:'-25px'}} className='bg-black text-white px-2 py-2 rounded-2xl '><FaPen /></button>
+            <img style={{height:'110px', width:'110px', borderRadius:'50%'}} src="https://img.magnific.com/free-vector/businessman-character-avatar-isolated_24877-60111.jpg" alt="userprofile" />
+            <button style={{marginLeft:'70px', marginTop:'-25px'}}  className='bg-black text-white px-2 py-2 rounded-2xl'><FaPen /></button>
           </label>
           {/* username */}
           <div className='mt-10 mb-3 w-full '>
