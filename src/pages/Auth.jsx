@@ -4,8 +4,10 @@ import { FaEyeSlash, FaUser } from 'react-icons/fa'
 import { FaEye } from 'react-icons/fa6'
 import { Link, useNavigate } from 'react-router-dom'
 import * as Yup from 'yup'
-import { registerAPI } from '../Services/allAPI'
+import { googleLoginAPI, LoginAPI, registerAPI } from '../Services/allAPI'
 import { ToastContainer, toast } from 'react-toastify'
+import { GoogleLogin } from '@react-oauth/google';
+import { jwtDecode } from "jwt-decode";
 
 function Auth({ insideRegister }) {
   const [togglePassword, setTogglePassword] = useState(false)
@@ -15,41 +17,86 @@ function Auth({ insideRegister }) {
 
   const formik = useFormik({
     initialValues: {
-      username: "",
+      username: "Demo",
       email: "",
       password: ""
     },
-    validationSchema:Yup.object({
-      username:Yup.string().min(3,"Must me atleast 3 characters ").required("required"),
-      email:Yup.string().email("invalid email").required("required"),
-      password:Yup.string().required("required")
+    validationSchema: Yup.object({
+      username: Yup.string().min(3, "Must me atleast 3 characters ").required("required"),
+      email: Yup.string().email("invalid email").required("required"),
+      password: Yup.string().required("required")
     }),
-    onSubmit:(values)=>{
+    onSubmit: (values, { resetForm }) => {
       console.log(values);
-      if(insideRegister){
+      if (insideRegister) {
         handleRegister(values)
       }
-      else{
+      else {
         console.log("Login Api call");
+        handleLogin(values)
       }
       resetForm()
     }
   })
 
-  const handleRegister = async (userData)=>{
-    const result = await registerAPI(userData)
+
+  const handleLogin = async (userData) => {
+    const result = await LoginAPI(userData)
     console.log(result);
-    if(result.status==201){
-      toast.success("Register Successfull... Please Login")
+    if (result.status == 200) {
+      toast.success("Login successsfull")
+      sessionStorage.setItem("token", result.data.token)
+      sessionStorage.setItem("user", JSON.stringify(result.data.user))
+      setTimeout(() => {
+        if (result.data.user.role == 'admin') {
+          navigate('/admin')
+        }
+        else {
+          navigate('/')
+        }
+      }, 2500);
+
     }
-    else{
-toast.error(result.response)
+    else {
+      toast.error(result.response)
     }
-    navigate('/login')
-    
+
   }
 
+  const handleRegister = async (userData) => {
+    const result = await registerAPI(userData)
+    console.log(result);
+    if (result.status == 201) {
+      toast.success("Register Successfull... Please Login")
+    }
+    else {
+      toast.error(result.response)
+    }
+    navigate('/login')
 
+  }
+
+  const handleGoogleLogin = async (credentialResponse) => {
+    console.log(credentialResponse);
+
+    const { email, name, picture } = jwtDecode(credentialResponse.credential)
+    console.log(email, name, picture);
+
+    // api call 
+    const result = await googleLoginAPI({ username: name, email, picture, password: "googlePassword" })
+    if(result.status==200){
+      toast.success("Login successfull")
+      sessionStorage.setItem("token",result.data.token)
+      sessionStorage.setItem("user",JSON.stringify(result.data.user))
+      setTimeout(() => {
+        if(result.data.user.role=='admin'){
+        navigate('/admin')
+      }else{
+        navigate('/')
+      }
+      }, 2500);
+    }
+  }
 
   return (
     <div className='w-full min-h-screen flex justify-center items-center bg-[url(login.png)] bg-cover bg-center'>
@@ -65,19 +112,19 @@ toast.error(result.response)
             {/* username */}
             {
               insideRegister &&
-             <>
-              <input name='username' value={formik.values.username} onChange={formik.handleChange} type="text" placeholder='Username' className='text-black bg-white p-2 rounded-xl w-full mt-5' />
-              <div className='text-yellow-400 text-xs mb-4'>{formik.errors.username}</div>
+              <>
+                <input name='username' value={formik.values.username} onChange={formik.handleChange} type="text" placeholder='Username' className='text-black bg-white p-2 rounded-xl w-full mt-5' />
+                <div className='text-yellow-400 text-xs mb-4'>{formik.errors.username}</div>
               </>
             }
 
             {/* email */}
-            <input name='email' value={formik.values.email} onChange={formik.handleChange}  type="email" placeholder='E Mail' className='text-black bg-white p-2 rounded-xl w-full my-5' />
+            <input name='email' value={formik.values.email} onChange={formik.handleChange} type="email" placeholder='E Mail' className='text-black bg-white p-2 rounded-xl w-full my-5' />
             <div className='text-yellow-400 text-xs mb-4'>{formik.errors.email}</div>
 
             {/* password */}
             <div className="flex items-center">
-              <input name='password' value={formik.values.password} onChange={formik.handleChange}  type={togglePassword ? "text" : "password"} placeholder='Password' className='text-black bg-white p-2 rounded-xl w-full mb-5' />
+              <input name='password' value={formik.values.password} onChange={formik.handleChange} type={togglePassword ? "text" : "password"} placeholder='Password' className='text-black bg-white p-2 rounded-xl w-full mb-5' />
               {
                 togglePassword ?
                   <FaEyeSlash onClick={() => setTogglePassword(!togglePassword)} className='text-gray-500 cursor-pointer text-xl' style={{ marginLeft: '-30px', marginTop: '-20PX' }} />
@@ -100,7 +147,7 @@ toast.error(result.response)
                 insideRegister ?
                   <button type='submit' className='bg-blue-500 w-full p-2 rounded-xl'>Register</button>
                   :
-                  <button className='w-full bg-blue-500 p-2 rounded-xl'>Login</button>
+                  <button type='submit' className='w-full bg-blue-500 p-2 rounded-xl'>Login</button>
               }
             </div>
             {/* Google Authentication */}
@@ -109,7 +156,14 @@ toast.error(result.response)
               <div className='text-center my-5'>
                 <p>---------------------OR---------------------</p>
                 <div className='flex justify-center items-center w-full mt-2'>
-                  Google Authentication
+                  <GoogleLogin
+                    onSuccess={credentialResponse => {
+                      handleGoogleLogin(credentialResponse)
+                    }}
+                    onError={() => {
+                      console.log('Login Failed');
+                    }}
+                  />
                 </div>
               </div>
             }
@@ -126,7 +180,7 @@ toast.error(result.response)
           </form>
         </div>
       </div>
-      <ToastContainer position='top-center' theme='colored' autoClose={3000}/>
+      <ToastContainer position='top-center' theme='colored' autoClose={3000} />
     </div>
   )
 }
