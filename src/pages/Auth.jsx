@@ -46,7 +46,7 @@ function Auth({ insideRegister }) {
     if (result.status == 200) {
       toast.success("Login successsfull")
       sessionStorage.setItem("token", result.data.token)
-      sessionStorage.setItem("user", JSON.stringify(result.data.user))
+      sessionStorage.setItem("users", JSON.stringify(result.data.user))
       setTimeout(() => {
         if (result.data.user.role == 'admin') {
           navigate('/admin')
@@ -87,7 +87,7 @@ function Auth({ insideRegister }) {
     if(result.status==200){
       toast.success("Login successfull")
       sessionStorage.setItem("token",result.data.token)
-      sessionStorage.setItem("user",JSON.stringify(result.data.user))
+      sessionStorage.setItem("users",JSON.stringify(result.data.user))
       setTimeout(() => {
         if(result.data.user.role=='admin'){
         navigate('/admin')
