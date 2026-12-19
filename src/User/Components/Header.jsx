@@ -5,6 +5,7 @@ import { FaFacebookSquare } from "react-icons/fa";
 import { Link } from 'react-router-dom';
 import { CiUser } from "react-icons/ci";
 import { FaBars } from "react-icons/fa";
+import axiosInstance from '../../API/axiosInstance';
 
 function Header() {
   const [toggle, setToggle] = useState(false)
@@ -54,7 +55,7 @@ if(sessionStorage.getItem("token") && sessionStorage.getItem("users")){
             <div>
               {/* profile icon */}
               <button onClick={()=>setDropdown(!dropdown)} className='shadow-sm rounded hover:bg-gray-100 ms-1 p-1 '>
-                <img height={'40px'} width={'40px'} style={{borderRadius:'50%'}} src={dp==""?"https://img.magnific.com/free-vector/businessman-character-avatar-isolated_24877-60111.jpg":dp} alt="profile" />
+                <img height={'40px'} width={'40px'} style={{borderRadius:'50%'}} src={dp==""?"https://img.magnific.com/free-vector/businessman-character-avatar-isolated_24877-60111.jpg":dp.startsWith("https://lh3.googleusercontent.com")?dp:`${axiosInstance.defaults.baseURL}/Uploads/${dp}`}  alt="profile" />
               </button> 
               {/* dropdown menu */}
 
@@ -84,7 +85,7 @@ if(sessionStorage.getItem("token") && sessionStorage.getItem("users")){
             <div>
               {/* profile icon */}
               <button onClick={()=>setDropdown(!dropdown)} className='shadow-sm rounded hover:bg-gray-100 ms-1 p-1 '>
-                <img height={'40px'} width={'40px'} style={{borderRadius:'50%'}} src={dp==""?"https://img.magnific.com/free-vector/businessman-character-avatar-isolated_24877-60111.jpg":dp} alt="profile" />
+                <img height={'40px'} width={'40px'} style={{borderRadius:'50%'}} src={dp==""?"https://img.magnific.com/free-vector/businessman-character-avatar-isolated_24877-60111.jpg":dp.startsWith("https://lh3.googleusercontent.com")?dp:`${axiosInstance.defaults.baseURL}/Uploads/${dp}`} alt="profile" />
               </button> 
               {/* dropdown menu */}
 

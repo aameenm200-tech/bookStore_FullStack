@@ -17,3 +17,9 @@ export const LoginAPI = async(userData)=>{
 export const googleLoginAPI = async(userData)=>{
     return await apiService("POST","/google-login",userData)
 }
+
+// userEdit : called by edit component when update button clicked
+
+export const userUpdateAPI = async(userId,userData)=>{
+    return await apiService("PUT",`/user/${userId}`,userData)
+}
