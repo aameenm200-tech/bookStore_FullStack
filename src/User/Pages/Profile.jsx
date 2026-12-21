@@ -40,8 +40,8 @@ function Profile() {
         </div>
         <Edit />
       </div>
-      <p className='text-xl font-bold px-20 mt-5'>{bio}</p>
-      <p className='justify-text md:px-20 px-5 my-5'>Lorem ipsum dolor sit amet consectetur adipisicing elit. Modi deserunt animi dicta unde quod fugit temporibus dolore officia. Aperiam error eligendi, omnis recusandae dicta necessitatibus obcaecati vel eius ipsum? Fugiat?</p>
+      <p className='text-xl font-bold px-20 mt-5'>Bio : </p>
+      <p className='justify-text md:px-20 px-5 my-5'>{bio}</p>
       <div className='flex justify-center items-center my-8 font-bold text-lg'>
         <p onClick={() => setCurrentTab(1)} className={currentTab == 1 ? 'p-4 border-gray-300 border-l border-t border-r cursor-pointer rounded-xl' : 'p-4 border-gray-300 border-b cursor-pointer rounded'}>Upload Book</p>
         <p onClick={() => setCurrentTab(2)} className={currentTab == 2 ? 'p-4 border-gray-300 border-l border-t border-r cursor-pointer rounded-xl' : 'p-4 border-gray-300 border-b cursor-pointer rounded'}>Upload Book Status</p>
